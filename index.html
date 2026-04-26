@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AgendaWA">
+<meta name="theme-color" content="#25d366">
+<meta name="description" content="Agenda actividades y recibí recordatorios por WhatsApp">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>AgendaWA – Recordatorios por WhatsApp</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #151820;
+    --surface2: #1c2030;
+    --border: #252a3a;
+    --accent: #25d366;
+    --accent2: #128c7e;
+    --warn: #e8b84b;
+    --danger: #e85b5b;
+    --text: #e8ecf5;
+    --muted: #6b738a;
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: 
+      linear-gradient(rgba(37,211,102,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(37,211,102,0.03) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px 20px 80px;
+  }
+
+  /* HEADER */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 40px;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo-icon {
+    width: 44px; height: 44px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+    box-shadow: 0 0 24px rgba(37,211,102,0.3);
+  }
+
+  .logo h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+
+  .logo span {
+    color: var(--accent);
+  }
+
+  .badge {
+    background: rgba(37,211,102,0.12);
+    border: 1px solid rgba(37,211,102,0.25);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+  }
+
+  /* STATS */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 32px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+  }
+
+  .stat-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+
+  .stat-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+  }
+
+  .stat-value.green { color: var(--accent); }
+  .stat-value.yellow { color: var(--warn); }
+  .stat-value.red { color: var(--danger); }
+
+  /* FORM PANEL */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    margin-bottom: 28px;
+  }
+
+  .panel-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 22px;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .form-group.full { grid-column: 1 / -1; }
+
+  label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+
+  input, select, textarea {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    width: 100%;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(37,211,102,0.12);
+  }
+
+  textarea { resize: vertical; min-height: 80px; }
+
+  select option { background: var(--surface2); }
+
+  .phone-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .phone-prefix {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .reminder-opts {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .rem-chip {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 20px;
+    padding: 7px 14px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+  }
+
+  .rem-chip.active {
+    background: rgba(37,211,102,0.15);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .btn-primary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 14px 28px;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+    box-shadow: 0 4px 20px rgba(37,211,102,0.25);
+    width: 100%;
+    margin-top: 8px;
+  }
+
+  .btn-primary:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 28px rgba(37,211,102,0.35);
+  }
+
+  .btn-primary:active { transform: scale(0.98); }
+
+  /* ACTIVITIES LIST */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .filter-tabs {
+    display: flex;
+    gap: 6px;
+  }
+
+  .tab {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .tab.active {
+    background: rgba(37,211,102,0.12);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .activities { display: flex; flex-direction: column; gap: 12px; }
+
+  .activity-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: start;
+    gap: 16px;
+    transition: border-color 0.2s, transform 0.2s;
+    animation: slideIn 0.3s ease;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .activity-card:hover {
+    border-color: rgba(37,211,102,0.3);
+    transform: translateY(-1px);
+  }
+
+  .activity-card.done {
+    opacity: 0.5;
+    border-color: var(--border);
+  }
+
+  .cat-dot {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .activity-info { min-width: 0; }
+
+  .activity-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .activity-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .meta-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .activity-desc {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 6px;
+    line-height: 1.5;
+  }
+
+  .activity-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .status-badge {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+
+  .status-badge.pending {
+    background: rgba(232,184,75,0.12);
+    color: var(--warn);
+    border: 1px solid rgba(232,184,75,0.25);
+  }
+
+  .status-badge.done {
+    background: rgba(37,211,102,0.1);
+    color: var(--accent);
+    border: 1px solid rgba(37,211,102,0.2);
+  }
+
+  .status-badge.overdue {
+    background: rgba(232,91,91,0.1);
+    color: var(--danger);
+    border: 1px solid rgba(232,91,91,0.2);
+  }
+
+  .icon-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 8px;
+    width: 32px; height: 32px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 14px;
+  }
+
+  .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .icon-btn.del:hover { border-color: var(--danger); color: var(--danger); }
+
+  .wa-btn {
+    background: rgba(37,211,102,0.12);
+    border: 1px solid rgba(37,211,102,0.25);
+    color: var(--accent);
+    border-radius: 8px;
+    width: 32px; height: 32px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 14px;
+  }
+
+  .wa-btn:hover {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(37,211,102,0.3);
+  }
+
+  /* EMPTY */
+  .empty {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+  }
+
+  .empty-icon { font-size: 48px; margin-bottom: 12px; }
+  .empty-text { font-size: 14px; line-height: 1.6; }
+
+  /* TOAST */
+  .toast-container {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 1000;
+  }
+
+  .toast {
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-sm);
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4), 0 0 20px rgba(37,211,102,0.15);
+    animation: toastIn 0.35s cubic-bezier(0.34,1.56,0.64,1);
+    max-width: 320px;
+    min-width: 260px;
+  }
+
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateX(40px) scale(0.9); }
+    to { opacity: 1; transform: translateX(0) scale(1); }
+  }
+
+  .toast.fade-out {
+    animation: toastOut 0.3s ease forwards;
+  }
+
+  @keyframes toastOut {
+    to { opacity: 0; transform: translateX(40px); }
+  }
+
+  .toast-icon { font-size: 20px; }
+  .toast-body { flex: 1; }
+  .toast-title { font-weight: 600; color: var(--accent); margin-bottom: 2px; }
+  .toast-msg { color: var(--muted); font-size: 12px; }
+
+  /* WHATSAPP MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(6px);
+    z-index: 500;
+    display: none;
+    place-items: center;
+    padding: 20px;
+  }
+
+  .modal-overlay.open { display: grid; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px;
+    max-width: 420px;
+    width: 100%;
+    animation: modalIn 0.35s cubic-bezier(0.34,1.56,0.64,1);
+  }
+
+  @keyframes modalIn {
+    from { opacity: 0; transform: scale(0.85); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .modal-wa-icon {
+    width: 48px; height: 48px;
+    background: linear-gradient(135deg, #25d366, #128c7e);
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 24px;
+    box-shadow: 0 0 20px rgba(37,211,102,0.3);
+  }
+
+  .modal-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  .modal-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  .wa-preview {
+    background: #0b1f13;
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    margin-bottom: 20px;
+  }
+
+  .wa-bubble {
+    background: #1a3c25;
+    border: 1px solid rgba(37,211,102,0.15);
+    border-radius: 4px 12px 12px 12px;
+    padding: 12px 14px;
+    font-size: 13px;
+    line-height: 1.6;
+    white-space: pre-line;
+    color: #d2f5dc;
+    max-width: 90%;
+  }
+
+  .wa-time {
+    text-align: right;
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  .modal-actions { display: flex; gap: 10px; }
+
+  .btn-cancel {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-cancel:hover { border-color: var(--muted); color: var(--text); }
+
+  .btn-wa {
+    flex: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: linear-gradient(135deg, #25d366, #128c7e);
+    border: none;
+    color: #fff;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 16px rgba(37,211,102,0.25);
+    text-decoration: none;
+  }
+
+  .btn-wa:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+  }
+
+  @media (max-width: 600px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: 1fr 1fr; }
+    .stats .stat-card:last-child { grid-column: 1 / -1; }
+    .activity-card { grid-template-columns: auto 1fr; }
+    .activity-actions { grid-column: 1 / -1; justify-content: flex-end; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- HEADER -->
+  <header>
+    <div class="logo">
+      <div class="logo-icon">📅</div>
+      <h1>Agenda<span>WA</span></h1>
+    </div>
+    <div class="badge">⚡ WhatsApp Alerts</div>
+  </header>
+
+  <!-- STATS -->
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-label">Total</div>
+      <div class="stat-value green" id="stat-total">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Pendientes</div>
+      <div class="stat-value yellow" id="stat-pending">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Vencidas</div>
+      <div class="stat-value red" id="stat-overdue">0</div>
+    </div>
+  </div>
+
+  <!-- FORM -->
+  <div class="panel">
+    <div class="panel-title">Nueva Actividad</div>
+    <div class="form-grid">
+      <div class="form-group full">
+        <label>Nombre de la actividad</label>
+        <input type="text" id="act-name" placeholder="Ej: Reunión con equipo de ventas">
+      </div>
+      <div class="form-group">
+        <label>Fecha y hora</label>
+        <input type="datetime-local" id="act-date">
+      </div>
+      <div class="form-group">
+        <label>Categoría</label>
+        <select id="act-cat">
+          <option value="work">💼 Trabajo</option>
+          <option value="health">🏥 Salud</option>
+          <option value="personal">⭐ Personal</option>
+          <option value="finance">💰 Finanzas</option>
+          <option value="social">🎉 Social</option>
+          <option value="study">📚 Estudio</option>
+        </select>
+      </div>
+      <div class="form-group full">
+        <label>Número de WhatsApp</label>
+        <div class="phone-row">
+          <div class="phone-prefix">🇵🇾 +595</div>
+          <input type="tel" id="act-phone" placeholder="981 123 456" style="flex:1">
+        </div>
+      </div>
+      <div class="form-group full">
+        <label>Recordar antes de</label>
+        <div class="reminder-opts">
+          <div class="rem-chip active" data-val="15">15 min</div>
+          <div class="rem-chip" data-val="30">30 min</div>
+          <div class="rem-chip" data-val="60">1 hora</div>
+          <div class="rem-chip" data-val="1440">1 día</div>
+          <div class="rem-chip" data-val="2880">2 días</div>
+        </div>
+      </div>
+      <div class="form-group full">
+        <label>Nota adicional (opcional)</label>
+        <textarea id="act-note" placeholder="Detalles, dirección, materiales necesarios..."></textarea>
+      </div>
+      <div class="form-group full">
+        <button class="btn-primary" onclick="addActivity()">
+          <span>📲</span> Agendar y programar notificación
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIST -->
+  <div class="section-header">
+    <div class="section-title">Actividades</div>
+    <div class="filter-tabs">
+      <div class="tab active" onclick="setFilter('all',this)">Todas</div>
+      <div class="tab" onclick="setFilter('pending',this)">Pendientes</div>
+      <div class="tab" onclick="setFilter('done',this)">Completadas</div>
+    </div>
+  </div>
+
+  <div class="activities" id="activities-list">
+    <div class="empty">
+      <div class="empty-icon">📭</div>
+      <div class="empty-text">No hay actividades agendadas.<br>Crea una arriba para empezar.</div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toasts"></div>
+
+<!-- WHATSAPP MODAL -->
+<div class="modal-overlay" id="wa-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-wa-icon">💬</div>
+      <div>
+        <div class="modal-title">Enviar por WhatsApp</div>
+        <div class="modal-sub">Vista previa del mensaje</div>
+      </div>
+    </div>
+    <div class="wa-preview">
+      <div class="wa-bubble" id="wa-msg-preview"></div>
+      <div class="wa-time" id="wa-time-preview"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
+      <a class="btn-wa" id="wa-link" target="_blank" onclick="onWaSend()">
+        <span>📲</span> Abrir WhatsApp
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+const CAT_META = {
+  work:    { icon: '💼', color: '#4e8df5', bg: 'rgba(78,141,245,0.12)' },
+  health:  { icon: '🏥', color: '#e85b5b', bg: 'rgba(232,91,91,0.12)' },
+  personal:{ icon: '⭐', color: '#e8b84b', bg: 'rgba(232,184,75,0.12)' },
+  finance: { icon: '💰', color: '#25d366', bg: 'rgba(37,211,102,0.12)' },
+  social:  { icon: '🎉', color: '#c97cf5', bg: 'rgba(201,124,245,0.12)' },
+  study:   { icon: '📚', color: '#5bc8f5', bg: 'rgba(91,200,245,0.12)' },
+};
+
+let activities = JSON.parse(localStorage.getItem('agendawa') || '[]');
+let currentFilter = 'all';
+let selectedReminder = 15;
+let waTarget = null;
+
+// Set default datetime
+const dtInput = document.getElementById('act-date');
+const now = new Date();
+now.setMinutes(now.getMinutes() + 60);
+dtInput.value = now.toISOString().slice(0,16);
+
+// Reminder chips
+document.querySelectorAll('.rem-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('.rem-chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    selectedReminder = parseInt(chip.dataset.val);
+  });
+});
+
+function save() {
+  localStorage.setItem('agendawa', JSON.stringify(activities));
+}
+
+function addActivity() {
+  const name = document.getElementById('act-name').value.trim();
+  const date = document.getElementById('act-date').value;
+  const cat  = document.getElementById('act-cat').value;
+  const phone= document.getElementById('act-phone').value.replace(/\D/g,'');
+  const note = document.getElementById('act-note').value.trim();
+
+  if (!name) return showToast('⚠️', 'Campo requerido', 'Escribe el nombre de la actividad.', 'warn');
+  if (!date) return showToast('⚠️', 'Campo requerido', 'Selecciona la fecha y hora.', 'warn');
+  if (!phone) return showToast('⚠️', 'Campo requerido', 'Ingresa el número de WhatsApp.', 'warn');
+
+  const activity = {
+    id: Date.now(),
+    name, date, cat,
+    phone: '595' + phone,
+    note,
+    reminder: selectedReminder,
+    done: false,
+    created: new Date().toISOString()
+  };
+
+  activities.unshift(activity);
+  save();
+  render();
+  updateStats();
+
+  // Clear form
+  document.getElementById('act-name').value = '';
+  document.getElementById('act-note').value = '';
+
+  showToast('✅', 'Actividad agendada', `"${name}" guardada correctamente.`, 'ok');
+
+  // Schedule browser notification
+  scheduleNotification(activity);
+}
+
+function scheduleNotification(a) {
+  if (!('Notification' in window)) return;
+  const alertAt = new Date(a.date).getTime() - a.reminder * 60000;
+  const msUntil = alertAt - Date.now();
+  if (msUntil > 0 && msUntil < 7 * 24 * 3600 * 1000) {
+    setTimeout(() => {
+      Notification.requestPermission().then(p => {
+        if (p === 'granted') {
+          new Notification('🔔 Recordatorio AgendaWA', {
+            body: `${a.name} en ${a.reminder >= 60 ? (a.reminder/60)+'h' : a.reminder+'min'}`,
+            icon: 'https://cdn.jsdelivr.net/npm/twemoji@14/assets/72x72/1f4c5.png'
+          });
+        }
+      });
+    }, msUntil);
+  }
+}
+
+function openWA(id) {
+  const a = activities.find(x => x.id === id);
+  if (!a) return;
+  waTarget = a;
+
+  const dt = new Date(a.date);
+  const dateStr = dt.toLocaleDateString('es-MX', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+  const timeStr = dt.toLocaleTimeString('es-MX', { hour:'2-digit', minute:'2-digit' });
+  const cat = CAT_META[a.cat];
+
+  const msg = `${cat.icon} *Recordatorio AgendaWA*\n\n*${a.name}*\n📅 ${dateStr}\n🕐 ${timeStr}${a.note ? '\n\n📝 ' + a.note : ''}\n\n_Recordatorio programado ${a.reminder >= 60 ? (a.reminder/60)+'h' : a.reminder+' min'} antes._`;
+
+  document.getElementById('wa-msg-preview').textContent = msg;
+  document.getElementById('wa-time-preview').textContent = 'Ahora · ✓✓';
+  document.getElementById('wa-link').href = `https://wa.me/${a.phone}?text=${encodeURIComponent(msg)}`;
+  document.getElementById('wa-modal').classList.add('open');
+}
+
+function onWaSend() {
+  if (waTarget) {
+    showToast('📲', 'WhatsApp abierto', `Mensaje listo para enviar.`, 'ok');
+  }
+  closeModal();
+}
+
+function closeModal() {
+  document.getElementById('wa-modal').classList.remove('open');
+  waTarget = null;
+}
+
+function toggleDone(id) {
+  const a = activities.find(x => x.id === id);
+  if (a) { a.done = !a.done; save(); render(); updateStats(); }
+}
+
+function deleteActivity(id) {
+  activities = activities.filter(x => x.id !== id);
+  save(); render(); updateStats();
+  showToast('🗑️', 'Eliminada', 'Actividad removida.', 'warn');
+}
+
+function setFilter(f, el) {
+  currentFilter = f;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  render();
+}
+
+function render() {
+  const list = document.getElementById('activities-list');
+  const now = new Date();
+
+  let filtered = activities.filter(a => {
+    if (currentFilter === 'pending') return !a.done;
+    if (currentFilter === 'done') return a.done;
+    return true;
+  });
+
+  if (!filtered.length) {
+    list.innerHTML = `<div class="empty"><div class="empty-icon">📭</div><div class="empty-text">No hay actividades aquí.<br>${currentFilter === 'all' ? 'Crea una arriba para empezar.' : ''}</div></div>`;
+    return;
+  }
+
+  list.innerHTML = filtered.map(a => {
+    const dt = new Date(a.date);
+    const isOverdue = !a.done && dt < now;
+    const cat = CAT_META[a.cat];
+    const dateStr = dt.toLocaleDateString('es-MX', { day:'2-digit', month:'short' });
+    const timeStr = dt.toLocaleTimeString('es-MX', { hour:'2-digit', minute:'2-digit' });
+    const status = a.done ? 'done' : isOverdue ? 'overdue' : 'pending';
+    const statusLabel = a.done ? 'Completada' : isOverdue ? 'Vencida' : 'Pendiente';
+
+    return `
+    <div class="activity-card ${a.done ? 'done' : ''}">
+      <div class="cat-dot" style="background:${cat.bg}; color:${cat.color}">${cat.icon}</div>
+      <div class="activity-info">
+        <div class="activity-name">${a.name}</div>
+        <div class="activity-meta">
+          <span class="meta-item">📅 ${dateStr} · ${timeStr}</span>
+          <span class="meta-item">⏰ ${a.reminder >= 60 ? (a.reminder/60)+'h' : a.reminder+'min'} antes</span>
+          <span class="meta-item">📱 +${a.phone}</span>
+        </div>
+        ${a.note ? `<div class="activity-desc">${a.note}</div>` : ''}
+      </div>
+      <div class="activity-actions">
+        <span class="status-badge ${status}">${statusLabel}</span>
+        <button class="wa-btn" title="Enviar por WhatsApp" onclick="openWA(${a.id})">📲</button>
+        <button class="icon-btn" title="${a.done ? 'Marcar pendiente' : 'Marcar completa'}" onclick="toggleDone(${a.id})">${a.done ? '↩️' : '✓'}</button>
+        <button class="icon-btn del" title="Eliminar" onclick="deleteActivity(${a.id})">🗑</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function updateStats() {
+  const now = new Date();
+  document.getElementById('stat-total').textContent = activities.length;
+  document.getElementById('stat-pending').textContent = activities.filter(a => !a.done && new Date(a.date) >= now).length;
+  document.getElementById('stat-overdue').textContent = activities.filter(a => !a.done && new Date(a.date) < now).length;
+}
+
+function showToast(icon, title, msg, type) {
+  const c = document.getElementById('toasts');
+  const t = document.createElement('div');
+  t.className = 'toast';
+  if (type === 'warn') t.style.borderColor = 'var(--warn)';
+  t.innerHTML = `<div class="toast-icon">${icon}</div><div class="toast-body"><div class="toast-title">${title}</div><div class="toast-msg">${msg}</div></div>`;
+  c.appendChild(t);
+  setTimeout(() => {
+    t.classList.add('fade-out');
+    setTimeout(() => t.remove(), 300);
+  }, 3200);
+}
+
+// Close modal on overlay click
+document.getElementById('wa-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// Request notification permission early
+if ('Notification' in window && Notification.permission === 'default') {
+  Notification.requestPermission();
+}
+
+// Re-schedule notifications for existing activities
+activities.forEach(a => { if (!a.done) scheduleNotification(a); });
+
+render();
+updateStats();
+
+// ── PWA: Register Service Worker ──
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js')
+      .then(() => console.log('✅ Service Worker registrado'))
+      .catch(err => console.warn('SW error:', err));
+  });
+}
+
+// ── PWA: Install Banner ──
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  showInstallBanner();
+});
+
+function showInstallBanner() {
+  if (document.getElementById('install-banner')) return;
+  const banner = document.createElement('div');
+  banner.id = 'install-banner';
+  banner.innerHTML = `
+    <div style="
+      position:fixed; bottom:0; left:0; right:0; z-index:999;
+      background:#151820; border-top:1px solid #25d366;
+      padding:16px 20px; display:flex; align-items:center; gap:14px;
+      box-shadow:0 -8px 32px rgba(0,0,0,0.5);
+      animation: slideUp 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    ">
+      <style>@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}</style>
+      <div style="width:44px;height:44px;background:linear-gradient(135deg,#25d366,#128c7e);border-radius:12px;display:grid;place-items:center;font-size:22px;flex-shrink:0">📅</div>
+      <div style="flex:1">
+        <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:14px">Instalar AgendaWA</div>
+        <div style="font-size:12px;color:#6b738a;margin-top:2px">Agregá la app a tu pantalla de inicio</div>
+      </div>
+      <button onclick="installPWA()" style="
+        background:linear-gradient(135deg,#25d366,#128c7e);border:none;color:#fff;
+        font-family:'Syne',sans-serif;font-weight:700;font-size:13px;
+        padding:10px 18px;border-radius:10px;cursor:pointer;white-space:nowrap;
+      ">Instalar</button>
+      <button onclick="document.getElementById('install-banner').remove()" style="
+        background:transparent;border:none;color:#6b738a;font-size:20px;cursor:pointer;padding:4px;
+      ">✕</button>
+    </div>`;
+  document.body.appendChild(banner);
+}
+
+function installPWA() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(result => {
+    if (result.outcome === 'accepted') {
+      showToast('🎉', '¡App instalada!', 'AgendaWA está en tu pantalla de inicio.', 'ok');
+    }
+    deferredPrompt = null;
+    const b = document.getElementById('install-banner');
+    if (b) b.remove();
+  });
+}
+
+window.addEventListener('appinstalled', () => {
+  showToast('🎉', '¡Instalación exitosa!', 'AgendaWA ya está en tu dispositivo.', 'ok');
+});
+</script>
+</body>
+</html>
